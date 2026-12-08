@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KROMA X — 專業單眼底片模擬相機 PWA</title>
+  <meta name="description" content="KROMA X 專業攝影 PWA 相機：單眼級光圈/快門/ISO/EV 手動控制、富士風格 10 款底片模擬與配方微調、C1–C3 自訂配方槽、慢快門多幀長曝讀秒疊加、多鏡頭 0.5x/1x/2x/3x 智慧切換與底片白邊 EXIF 相框匯出。" />
+  <meta name="theme-color" content="#0B0C0E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KROMA X" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-512.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="camera-app" id="cameraApp">
+    <h1 class="sr-only">KROMA X 專業單眼底片模擬相機</h1>
+
+    <!-- Top Optical Command Bar -->
+    <header class="top-bar">
+      <div class="top-group">
+        <button type="button" class="mode-btn" id="modeBtn" title="切換曝光模式 M / A / S / P" aria-label="切換曝光模式">M</button>
+        <div class="slot-pills" role="group" aria-label="C1 至 C3 自訂配方槽">
+          <button type="button" class="slot-pill" data-slot="C1" id="slotBtnC1">C1</button>
+          <button type="button" class="slot-pill" data-slot="C2" id="slotBtnC2">C2</button>
+          <button type="button" class="slot-pill" data-slot="C3" id="slotBtnC3">C3</button>
+        </div>
+      </div>
+
+      <button type="button" class="source-pill" id="sourceToggleBtn" title="切換實體相機或攝影棚模擬取景">
+        <span class="source-dot"></span>
+        <span id="sourceLabel">STUDIO</span>
+      </button>
+
+      <div class="top-group">
+        <button type="button" class="icon-btn" id="aspectBtn" title="切換畫幅比例">3:2</button>
+        <button type="button" class="icon-btn" id="flipCamBtn" title="切換前後鏡頭 / 輪換實體鏡頭" aria-label="切換鏡頭">
+          <svg viewBox="0 0 24 24"><path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><path d="M15 13a3 3 0 0 1-5.2 2"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="toolsBtn" title="相機工具與全螢幕 PWA 設定" aria-label="工具與設定">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optical Viewfinder Stage -->
+    <section class="viewfinder-stage" id="viewfinderStage" aria-label="光學取景器">
+      <div class="viewfinder-frame" id="viewfinderFrame">
+        <video id="liveVideo" autoplay playsinline muted></video>
+        <canvas id="viewfinderCanvas"></canvas>
+
+        <!-- Composition Grid Overlay -->
+        <svg class="vf-grid-overlay" id="vfGridSvg" viewBox="0 0 300 200" preserveAspectRatio="none"></svg>
+
+        <!-- Electronic Spirit Level -->
+        <div class="horizon-level" id="horizonLevel">
+          <div class="horizon-ref"></div>
+          <div class="horizon-bar" id="horizonBar"></div>
+        </div>
+
+        <!-- Tap-to-Focus AF Box -->
+        <div class="af-reticle" id="afReticle">
+          <span class="af-reticle-tag" id="afReticleTag">AF-S</span>
+        </div>
+
+        <!-- Long Exposure Live Developing Overlay -->
+        <div class="long-exp-overlay" id="longExpOverlay">
+          <div class="le-timer" id="leTimerText">2.0s</div>
+          <div class="le-meta" id="leMetaText">已疊加 0 幀 · 平均絲滑</div>
+          <div class="le-hint">再按一次快門可提前結束</div>
+        </div>
+
+        <!-- Self-Timer Countdown -->
+        <div class="timer-countdown" id="timerCountdown">3</div>
+
+        <!-- Shutter Flash -->
+        <div class="shutter-flash" id="shutterFlash"></div>
+
+        <!-- Telemetry HUD -->
+        <div class="vf-hud">
+          <div class="vf-hud-top">
+            <div class="histogram-box" id="histogramBox">
+              <canvas id="histogramCanvas" width="96" height="44"></canvas>
+            </div>
+            <div class="vf-badges-right">
+              <div class="film-hud-badge" id="filmHudBadge">
+                <span class="film-code-chip" id="filmCodeChip">NC</span>
+                <span id="filmNameChip">CLASSIC NEG</span>
+              </div>
+              <div class="long-exp-pill" id="longExpPill">
+                <span id="longExpPillText">長曝讀秒 2" · 絲滑平均</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vf-hud-bottom">
+            <div class="exposure-meter" title="即時測光表">
+              <div class="meter-scale">
+                <span>-3</span>
+                <span>-2</span>
+                <span>-1</span>
+                <span>0</span>
+                <span>+1</span>
+                <span>+2</span>
+                <span>+3</span>
+                <div class="meter-track"></div>
+                <div class="meter-needle" id="meterNeedle"></div>
+              </div>
+              <span class="meter-ev-readout" id="meterEvReadout">0.0 EV</span>
+            </div>
+
+            <!-- Smart Multi-Lens 0.5x / 1x / 2x / 3x Selector -->
+            <div class="lens-switcher" role="group" aria-label="多鏡頭焦段切換">
+              <button type="button" class="lens-btn" data-lens="0.5x">0.5x</button>
+              <button type="button" class="lens-btn active" data-lens="1x">1x</button>
+              <button type="button" class="lens-btn" data-lens="2x">2x</button>
+              <button type="button" class="lens-btn" data-lens="3x">3x</button>
+              <span class="lens-tech-badge" id="lensTechBadge">26mm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower Tactile Control Deck -->
+    <section class="control-deck" aria-label="相機手動控制盤">
+      <!-- Exposure Triangle + WB + Film Telemetry Tabs -->
+      <div class="telemetry-strip" role="tablist">
+        <button type="button" class="telemetry-tab" data-panel="aperture" id="tabAperture">
+          <span class="telemetry-label">光圈 F</span>
+          <span class="telemetry-value" id="valAperture">f/2.0</span>
+        </button>
+        <button type="button" class="telemetry-tab" data-panel="shutter" id="tabShutter">
+          <span class="telemetry-label">快門 SS</span>
+          <span class="telemetry-value" id="valShutter">1/125</span>
+        </button>
+        <button type="button" class="telemetry-tab" data-panel="iso" id="tabIso">
+          <span class="telemetry-label">ISO</span>
+          <span class="telemetry-value" id="valIso">200</span>
+        </button>
+        <button type="button" class="telemetry-tab" data-panel="ev" id="tabEv">
+          <span class="telemetry-label">曝光 EV</span>
+          <span class="telemetry-value" id="valEv">0.0</span>
+        </button>
+        <button type="button" class="telemetry-tab" data-panel="wb" id="tabWb">
+          <span class="telemetry-label">白平衡</span>
+          <span class="telemetry-value" id="valWb">AWB</span>
+        </button>
+        <button type="button" class="telemetry-tab active" data-panel="film" id="tabFilm">
+          <span class="telemetry-label">底片模擬</span>
+          <span class="telemetry-value" id="valFilm">NC</span>
+        </button>
+      </div>
+
+      <!-- Active Precision Dial Panel -->
+      <div class="dial-panel" id="dialPanel"></div>
+
+      <!-- Shutter Release Bar -->
+      <div class="shutter-bar">
+        <button type="button" class="gallery-trigger" id="galleryOpenBtn" title="開啟作品相簿與底片白邊 EXIF 相框匯出">
+          <span class="gallery-empty-icon" id="galleryThumbPlaceholder">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          </span>
+          <img id="galleryThumbImg" alt="最新拍攝作品" style="display:none;" />
+          <span class="gallery-count-badge" id="galleryCountBadge">0</span>
+        </button>
+
+        <div class="shutter-wrap">
+          <svg class="shutter-progress-svg" viewBox="0 0 80 80">
+            <circle class="shutter-progress-bg" cx="40" cy="40" r="36"></circle>
+            <circle class="shutter-progress-arc" id="shutterProgressArc" cx="40" cy="40" r="36"></circle>
+          </svg>
+          <button type="button" class="shutter-btn" id="shutterBtn" aria-label="快門拍攝">
+            <span class="shutter-stop-square"></span>
+          </button>
+        </div>
+
+        <div class="right-shutter-actions">
+          <button type="button" class="iq-btn" id="iqDrawerBtn" title="底片配方細調與 C1–C3 自訂配方槽">
+            <span class="iq-btn-title">IQ · C1-3</span>
+            <span class="iq-btn-sub">配方微調</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== IQ Recipe & C1–C3 Custom Banks Drawer ==================== -->
+    <div class="sheet-backdrop" id="iqSheet">
+      <div class="sheet-panel" role="dialog" aria-label="底片配方微調與 C1–C3 配方槽">
+        <div class="sheet-header">
+          <h2 class="sheet-title">底片配方微調 &amp; C1–C3 配方槽</h2>
+          <button type="button" class="sheet-close" data-close="iqSheet" aria-label="關閉">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div class="section-block">
+            <div class="section-heading">
+              <span>FUJI IQ 底片配方細調</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="resetRecipeBtn">重設微調</button>
+            </div>
+            <div class="slider-grid" id="recipeSliders"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-heading">
+              <span>白平衡偏移 WB SHIFT (R / B)</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="resetWbShiftBtn">歸零 (0, 0)</button>
+            </div>
+            <div class="wb-shift-layout">
+              <div class="wb-pad" id="wbShiftPad">
+                <div class="wb-dot" id="wbShiftDot"></div>
+              </div>
+              <div class="wb-pad-info">
+                <div>拖曳座標即可模擬富士經典暖調 / 青綠偏移</div>
+                <div style="font-family: var(--font-mono); color: var(--text-primary);" id="wbShiftReadout">R: 0 · B: 0</div>
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                  <label style="font-size:11px; display:flex; justify-content:space-between;">
+                    <span>手動色溫 K</span>
+                    <span id="wbKelvinVal" style="font-family:var(--font-mono); color:var(--accent-amber);">5500K</span>
+                  </label>
+                  <input type="range" id="wbKelvinRange" min="2500" max="10000" step="100" value="5500" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-heading">
+              <span>C1–C3 自訂配方槽（自動記憶）</span>
+            </div>
+            <div class="slots-list" id="customSlotsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== Tools & Full-Screen PWA Drawer ==================== -->
+    <div class="sheet-backdrop" id="toolsSheet">
+      <div class="sheet-panel" role="dialog" aria-label="相機工具與全螢幕 PWA 設定">
+        <div class="sheet-header">
+          <h2 class="sheet-title">相機輔助與全螢幕 PWA</h2>
+          <button type="button" class="sheet-close" data-close="toolsSheet" aria-label="關閉">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div class="section-block">
+            <div class="section-heading"><span>取景來源與攝影棚測試場景</span></div>
+            <div class="tools-grid" id="sceneSelectorGrid"></div>
+            <button type="button" class="btn btn-primary" id="enableLiveCamBtn">啟動實體手機 / 電腦相機</button>
+          </div>
+
+          <div class="section-block">
+            <div class="section-heading"><span>單眼輔助工具</span></div>
+            <div class="tools-grid" id="helperToolsGrid"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-heading"><span>手機全螢幕 PWA 安裝</span></div>
+            <div class="pwa-card">
+              <p id="pwaStatusText">將 KROMA X 安裝至手機主畫面後，可啟用無網址列全螢幕沉浸取景、離線快取與參數永久記憶。</p>
+              <button type="button" class="btn btn-primary" id="pwaInstallBtn">安裝全螢幕 PWA 至主畫面</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== Gallery & White-Border EXIF Frame Studio ==================== -->
+    <div class="studio-modal" id="galleryStudio" role="dialog" aria-label="作品相簿與底片白邊 EXIF 相框匯出">
+      <div class="sheet-header">
+        <h2 class="sheet-title">底片白邊 EXIF 相框工作台</h2>
+        <button type="button" class="sheet-close" id="closeStudioBtn" aria-label="關閉工作台">✕</button>
+      </div>
+
+      <div class="studio-preview-stage" id="studioPreviewStage">
+        <canvas id="framePreviewCanvas" style="display:none;"></canvas>
+        <div class="studio-empty" id="studioEmptyState">
+          <p style="font-size:14px; color:var(--text-primary); margin-bottom:6px;">尚未拍攝任何作品</p>
+          <p style="font-size:12px;">回到取景器按下快門（支援單拍與慢快門長曝疊加），即可在此套用底片白邊 EXIF 相框並高解析度匯出。</p>
+        </div>
+      </div>
+
+      <div class="filmstrip" id="galleryFilmstrip"></div>
+
+      <div class="studio-controls" id="studioControls">
+        <div class="frame-style-grid" id="frameStyleGrid"></div>
+
+        <div class="form-row">
+          <input type="text" class="text-input" id="exifModelInput" placeholder="相機型號（如 KROMA X-PRO）" />
+          <input type="text" class="text-input" id="exifSubtitleInput" placeholder="鏡頭 / 署名備註（選填）" />
+        </div>
+
+        <div class="toggle-chips" id="frameOptionChips"></div>
+
+        <div class="studio-export-row">
+          <button type="button" class="btn btn-primary" id="exportJpgBtn">匯出 JPG</button>
+          <button type="button" class="btn btn-secondary" id="exportPngBtn">無損 PNG</button>
+          <button type="button" class="btn btn-secondary" id="sharePhotoBtn">分享相簿</button>
+          <button type="button" class="btn btn-danger" id="deletePhotoBtn" title="刪除此張相片">刪除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "KROMA X — 專業單眼底片相機",
+  "short_name": "KROMA X",
+  "description": "單眼級手動曝光（光圈/快門/ISO）、富士風格底片模擬、C1–C3 自訂配方槽、慢快門多幀長曝疊加、多鏡頭切換與底片白邊 EXIF 相框匯出 PWA 相機",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0D0E10",
+  "theme_color": "#0D0E10",
+  "categories": ["photography", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
