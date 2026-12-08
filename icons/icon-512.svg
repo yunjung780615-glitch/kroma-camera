@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E2025"/>
+      <stop offset="100%" stop-color="#0D0E10"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6B707C"/>
+      <stop offset="45%" stop-color="#272A30"/>
+      <stop offset="100%" stop-color="#4A4E57"/>
+    </linearGradient>
+    <radialGradient id="glassGrad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#31495E" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#141C24"/>
+      <stop offset="80%" stop-color="#0A0C0F"/>
+      <stop offset="100%" stop-color="#1F2B28"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bodyGrad)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#2D3038" stroke-width="3"/>
+  <!-- Top rangefinder detail -->
+  <rect x="64" y="64" width="110" height="44" rx="12" fill="#15171B" stroke="#353942" stroke-width="2.5"/>
+  <rect x="80" y="76" width="44" height="20" rx="5" fill="#23313D"/>
+  <!-- Iconic amber shutter indicator -->
+  <circle cx="416" cy="86" r="18" fill="#E87722"/>
+  <circle cx="411" cy="81" r="5" fill="#FFB375" opacity="0.7"/>
+  <!-- Outer lens barrel -->
+  <circle cx="256" cy="276" r="154" fill="#121418" stroke="url(#ringGrad)" stroke-width="14"/>
+  <circle cx="256" cy="276" r="126" fill="none" stroke="#2F333B" stroke-width="2" stroke-dasharray="4 6"/>
+  <!-- Inner optical glass -->
+  <circle cx="256" cy="276" r="108" fill="url(#glassGrad)" stroke="#1B1E24" stroke-width="4"/>
+  <!-- Aperture blades stylized ring -->
+  <circle cx="256" cy="276" r="56" fill="#07080A" stroke="#3A434D" stroke-width="3"/>
+  <circle cx="256" cy="276" r="32" fill="#0F141A"/>
+  <!-- Lens coating reflections -->
+  <ellipse cx="212" cy="232" rx="22" ry="11" transform="rotate(-38 212 232)" fill="#7AD3C8" opacity="0.32"/>
+  <circle cx="294" cy="316" r="8" fill="#E87722" opacity="0.45"/>
+  <circle cx="232" cy="252" r="5" fill="#FFFFFF" opacity="0.55"/>
+</svg>
